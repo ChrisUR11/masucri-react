@@ -1,4 +1,5 @@
 import { Badge, Card, Col, Row } from 'react-bootstrap';
+import { Link } from 'react-router-dom';
 import { formatoColones } from '../utils/formato';
 
 export default function ContabilidadBI({ metricas, alcance, periodoTexto }) {
@@ -82,7 +83,15 @@ export default function ContabilidadBI({ metricas, alcance, periodoTexto }) {
                                 <ol className="bi-accounting-ranking small mb-0 ps-3">
                                     {metricas.topClientesPorValor.map((cliente) => (
                                         <li key={cliente.nombre}>
-                                            <span>{cliente.nombre} <span className="text-muted">({cliente.pedidos} pedidos)</span></span>
+                                            <span>
+                                                <Link
+                                                    to={`/historial-cliente?cliente=${encodeURIComponent(cliente.nombre)}`}
+                                                    className="text-decoration-none text-primary fw-semibold"
+                                                >
+                                                    {cliente.nombre}
+                                                </Link>{' '}
+                                                <span className="text-muted">({cliente.pedidos} pedidos)</span>
+                                            </span>
                                             <strong>{formatoColones(cliente.valor)}</strong>
                                         </li>
                                     ))}
@@ -126,7 +135,16 @@ export default function ContabilidadBI({ metricas, alcance, periodoTexto }) {
                                 <tbody>
                                     {metricas.morosos.map((cliente) => (
                                         <tr key={cliente.cliente}>
-                                            <td data-label="Cliente" className="fw-semibold"><span className="mobile-table-value">{cliente.cliente}</span></td>
+                                            <td data-label="Cliente" className="fw-semibold">
+                                                <span className="mobile-table-value">
+                                                    <Link
+                                                        to={`/historial-cliente?cliente=${encodeURIComponent(cliente.cliente)}`}
+                                                        className="text-decoration-none text-primary"
+                                                    >
+                                                        {cliente.cliente}
+                                                    </Link>
+                                                </span>
+                                            </td>
                                             <td data-label="Abonado"><span className="mobile-table-value">{formatoColones(cliente.pagado)}</span></td>
                                             <td data-label="Por cobrar" className="fw-bold"><span className="mobile-table-value">{formatoColones(cliente.deuda)}</span></td>
                                             <td data-label="Desde entrega"><span className="mobile-table-value">{cliente.diasDeuda == null ? 'Sin fecha registrada' : `${cliente.diasDeuda} días`}</span></td>

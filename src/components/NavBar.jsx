@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navbar, Nav, NavDropdown, Container, Button } from 'react-bootstrap';
+import { Navbar, Nav, Container, Button } from 'react-bootstrap';
 import { signOut } from 'firebase/auth';
 import { auth } from '../config/firebase';
 import Swal from 'sweetalert2';
@@ -37,18 +37,15 @@ export default function NavBar({ user }) {
                         <Nav.Link as={Link} to="/historial" onClick={cerrarMenu} active={location.pathname === '/historial'} aria-current={location.pathname === '/historial' ? 'page' : undefined}>Historial</Nav.Link>
                         <Nav.Link as={Link} to="/catalogo" onClick={cerrarMenu} active={location.pathname === '/catalogo'} aria-current={location.pathname === '/catalogo' ? 'page' : undefined}>Catálogo</Nav.Link>
                         <Nav.Link as={Link} to="/finanzas" onClick={cerrarMenu} active={location.pathname === '/finanzas'} aria-current={location.pathname === '/finanzas' ? 'page' : undefined}>Finanzas</Nav.Link>
-                        <NavDropdown
-                            title={<span className="fw-bold text-warning">BI MASUCRI</span>}
-                            id="bi-masucri-dropdown"
+                        <Nav.Link
+                            as={Link}
+                            to="/bi"
+                            onClick={cerrarMenu}
                             active={location.pathname === '/bi' || location.pathname === '/historial-cliente'}
+                            aria-current={location.pathname === '/bi' ? 'page' : undefined}
                         >
-                            <NavDropdown.Item as={Link} to="/bi" onClick={cerrarMenu} active={location.pathname === '/bi'}>
-                                Indicadores
-                            </NavDropdown.Item>
-                            <NavDropdown.Item as={Link} to="/historial-cliente" onClick={cerrarMenu} active={location.pathname === '/historial-cliente'}>
-                                Clientes
-                            </NavDropdown.Item>
-                        </NavDropdown>
+                            <span className="fw-bold text-warning">BI MASUCRI</span>
+                        </Nav.Link>
                         <Nav.Link as={Link} to="/asistente" onClick={cerrarMenu} active={location.pathname === '/asistente'} aria-current={location.pathname === '/asistente' ? 'page' : undefined} className={location.pathname === '/asistente' ? 'fw-bold text-warning' : undefined}>
                             <i className="fas fa-comments me-1" aria-hidden="true"></i>Asistente
                         </Nav.Link>

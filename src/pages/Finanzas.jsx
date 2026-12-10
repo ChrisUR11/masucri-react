@@ -180,10 +180,39 @@ export default function Finanzas() {
             ...(form.tipo === 'salida' ? { categoria: form.categoria } : editId ? { categoria: deleteField() } : {})
         };
 
+        const esNuevaSalida = !editId && form.tipo === 'salida';
         setGuardando(true);
         try {
             if (editId) await updateDoc(doc(db, 'movimientos', editId), datos);
             else await addDoc(collection(db, 'movimientos'), datos);
+
+            if (esNuevaSalida) {
+                setForm((actual) => ({
+                    ...FORM_VACIO,
+                    tipo: 'salida',
+                    fecha: actual.fecha,
+                    metodoPago: actual.metodoPago
+                }));
+                setGuardando(false);
+
+                const respuesta = await Swal.fire({
+                    icon: 'success',
+                    title: 'Salida registrada',
+                    text: '¿Deseas agregar otra salida?',
+                    showCancelButton: true,
+                    confirmButtonText: 'Sí, agregar otra',
+                    cancelButtonText: 'No, listo',
+                    confirmButtonColor: '#123f58'
+                });
+
+                if (respuesta.isConfirmed) {
+                    setTimeout(() => document.getElementById('finance-categoria-gasto')?.focus(), 50);
+                } else {
+                    handleClose();
+                }
+                return;
+            }
+
             handleClose();
             Swal.fire({ icon: 'success', title: 'Registrado', timer: 1000, showConfirmButton: false });
         } catch (err) {
@@ -426,7 +455,7 @@ export default function Finanzas() {
             )}
 
             {/* MODAL DE REGISTRO / EDICIÓN */}
-            <Modal show={showModal} onHide={handleClose} backdrop="static" className="finance-movement-modal">
+            <Modal show={showModal} onHide={handleClose} backdrop="static" enforceFocus={false} className="finance-movement-modal">
                 <Modal.Header closeButton className={form.tipo === 'entrada' ? 'bg-success text-white' : 'bg-danger text-white'}>
                     <Modal.Title className="fw-bold"><i className="fas fa-cash-register"></i> {editId ? 'Editar' : 'Registrar'} Movimiento</Modal.Title>
                 </Modal.Header>
@@ -476,7 +505,7 @@ export default function Finanzas() {
                             </Col>
                             <Col md={6}>
                                 <Form.Label className="fw-bold">Monto (₡)</Form.Label>
-                                <Form.Control type="number" step="0.01" min="0.01" required value={form.monto} onChange={actualizar('monto')} />
+                                <Form.Control type="number" inputMode="decimal" step="0.01" min="0.01" placeholder="0" required value={form.monto} onChange={actualizar('monto')} />
                             </Col>
                         </Row>
                         <Button type="submit" variant={form.tipo === 'entrada' ? 'success' : 'danger'} className="w-100 fw-bold shadow-sm" disabled={guardando}>

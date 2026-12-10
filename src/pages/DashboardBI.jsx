@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Container, Row, Col, Card, ProgressBar, Badge, ListGroup } from 'react-bootstrap';
+import { Container, Row, Col, Card, ProgressBar, Badge, ListGroup, Button } from 'react-bootstrap';
+import { Link } from 'react-router-dom';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement } from 'chart.js';
@@ -94,14 +95,25 @@ export default function DashboardBI() {
     return (
         <Container className="bi-page mt-4 pb-5">
             {/* ENCABEZADO */}
-            <div className="app-page-heading page-heading mb-4">
+            <div className="app-page-heading page-heading d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
                 <div>
-                    <h3 className="fw-bold m-0"><i className="fas fa-chart-line text-secondary"></i> Inteligencia de negocios (BI)</h3>
+                    <h3 className="fw-bold m-0"><i className="fas fa-chart-line text-secondary" aria-hidden="true"></i> Inteligencia de negocios (BI)</h3>
                     <small className="text-muted">
-                        <i className="fas fa-calendar-alt"></i> {m.minFecha === 'N/A'
+                        <i className="fas fa-calendar-alt" aria-hidden="true"></i> {m.minFecha === 'N/A'
                             ? 'Aún no hay pedidos ni movimientos registrados.'
                             : <>Datos disponibles: <strong>{m.minFecha}</strong> a <strong>{m.maxFecha}</strong></>}
                     </small>
+                </div>
+                <div className="page-action-buttons d-flex gap-2">
+                    <Button
+                        as={Link}
+                        to="/historial-cliente"
+                        variant="primary"
+                        className="fw-bold shadow-sm d-inline-flex align-items-center justify-content-center gap-2"
+                    >
+                        <i className="fas fa-users" aria-hidden="true"></i>
+                        <span>Clientes</span>
+                    </Button>
                 </div>
             </div>
 
@@ -178,7 +190,14 @@ export default function DashboardBI() {
                                     <ListGroup.Item key={id} className="bi-list-entry d-flex justify-content-between align-items-center">
                                         <div>
                                             <div className="fw-bold small">
-                                                {i + 1}. {c.nombre} {c.telefono && <span className="text-muted fw-normal">- <i className="fas fa-phone"></i> {c.telefono}</span>}
+                                                {i + 1}.{' '}
+                                                <Link
+                                                    to={`/historial-cliente?cliente=${encodeURIComponent(c.nombre)}`}
+                                                    className="text-decoration-none text-primary"
+                                                >
+                                                    {c.nombre}
+                                                </Link>{' '}
+                                                {c.telefono && <span className="text-muted fw-normal">- <i className="fas fa-phone" aria-hidden="true"></i> {c.telefono}</span>}
                                             </div>
                                             <div style={{ fontSize: '0.75rem' }} className="text-muted">Último pedido: {c.ultima} ({c.compras} pedidos)</div>
                                         </div>

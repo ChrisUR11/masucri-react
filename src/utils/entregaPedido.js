@@ -24,11 +24,11 @@ export async function entregarPedido(pedido) {
             html: `
                 <p class="text-start small text-muted mb-2">Saldo pendiente: <strong>${formatoColones(deuda)}</strong></p>
                 <div class="text-start mb-2">
-                    <label class="small">¿Cuánto pagó al retirar?</label>
-                    <input id="swal-monto-entrega" type="number" step="0.01" class="form-control border-primary" placeholder="0" min="0" max="${deuda}" value="0">
-                    <small class="text-muted">Déjalo en 0 si no dejó nada.</small>
+                    <label for="swal-monto-entrega" class="small">¿Cuánto pagó al retirar?</label>
+                    <input id="swal-monto-entrega" type="number" step="0.01" inputmode="decimal" class="form-control border-primary" placeholder="0" min="0" max="${deuda}">
+                    <small class="text-muted">Déjalo vacío si no abonó nada al retirar.</small>
                 </div>
-                <select id="swal-metodo-entrega" class="form-select border-primary">
+                <select id="swal-metodo-entrega" class="form-select border-primary" aria-label="Método de pago al retirar">
                     <option>Efectivo</option>
                     <option>Sinpe Móvil</option>
                     <option>Transferencia</option>
@@ -39,7 +39,8 @@ export async function entregarPedido(pedido) {
             preConfirm: () => {
                 const montoEl = document.getElementById('swal-monto-entrega');
                 const metodoEl = document.getElementById('swal-metodo-entrega');
-                const monto = montoEl.value === '' ? 0 : Number(montoEl.value);
+                const valorTexto = montoEl.value.trim();
+                const monto = valorTexto === '' ? 0 : Number(valorTexto);
                 if (!tieneMaximoDosDecimales(monto) || monto < 0 || aCentavos(monto) > aCentavos(deuda)) {
                     Swal.showValidationMessage(`El monto debe estar entre 0 y ${formatoColones(deuda)}, con máximo dos decimales`);
                     return false;

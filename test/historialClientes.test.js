@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clientesMorosos, obtenerHistorialCliente } from '../src/utils/historialClientes.js';
+import { clientesMorosos, obtenerClientesConSaldoPendiente, obtenerHistorialCliente } from '../src/utils/historialClientes.js';
 
 test('cuentas por cobrar solo incluye el saldo residual de pedidos entregados', () => {
     const pedidos = [
@@ -93,4 +93,31 @@ test('omite fechas de solicitud inválidas al calcular el tiempo entre pedidos',
         { cliente: 'Eva', fecha_solicitud: '2026-10-11', estado: 'Pendiente' }
     ];
     assert.equal(obtenerHistorialCliente('Eva', pedidos).promedioDias, 10);
+});
+
+test('obtenerClientesConSaldoPendiente agrupa pedidos entregados con deuda incluyendo centavos y registros sin fecha', () => {
+    const pedidos = [
+        { id: '1', cliente: ' Ana  Sol ', telefono: '8888-1111', estado: 'Entregado', producto: 'Pijama', precio: 5000.50, monto_pagado: 2000.25, fecha_cierre: '2026-10-10' },
+        { id: '2', cliente: 'ana sol', estado: 'Entregado', productos: [{ nombre: 'Taza', cantidad: 2, precio_unitario: 1500 }], precio: 3000, monto_pagado: 1000, fecha_cierre: '2026-10-15' },
+        { id: '3', cliente: 'Carlos', estado: 'Entregado', producto: 'Vaso', precio: 1500, monto_pagado: 0 },
+        { id: '4', cliente: 'Ana Sol', estado: 'Pendiente', producto: 'Camisa', precio: 9000, monto_pagado: 0 },
+        { id: '5', cliente: 'Ana Sol', estado: 'Entregado', producto: 'Llavero', precio: 1000, monto_pagado: 1000, fecha_cierre: '2026-10-16' },
+        { id: '6', cliente: 'Beto', estado: 'Cancelado', producto: 'Gorra', precio: 4000, monto_pagado: 0 }
+    ];
+
+    const resumen = obtenerClientesConSaldoPendiente(pedidos, '2026-10-20');
+    assert.equal(resumen.totalClientes, 2);
+    assert.equal(resumen.totalPedidos, 3);
+    assert.equal(resumen.totalPorCobrar, 6500.25);
+
+    assert.equal(resumen.clientes[0].cliente, 'Ana Sol');
+    assert.equal(resumen.clientes[0].deuda, 5000.25);
+    assert.equal(resumen.clientes[0].diasDeuda, 10);
+    assert.equal(resumen.clientes[0].telefono, '8888-1111');
+    assert.equal(resumen.clientes[0].pedidos.length, 2);
+    assert.equal(resumen.clientes[0].pedidos[1].resumen, '2 × Taza');
+
+    assert.equal(resumen.clientes[1].cliente, 'Carlos');
+    assert.equal(resumen.clientes[1].deuda, 1500);
+    assert.equal(resumen.clientes[1].diasDeuda, null);
 });

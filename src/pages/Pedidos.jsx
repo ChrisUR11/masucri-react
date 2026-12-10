@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { Container, Card, Badge, Button, Form, Modal, Row, Col, InputGroup, ButtonGroup, ListGroup } from 'react-bootstrap';
+import { Link } from 'react-router-dom';
 import { collection, query, orderBy, updateDoc, doc, writeBatch, runTransaction } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import Swal from 'sweetalert2';
@@ -7,6 +8,7 @@ import { TicketImpresion } from '../components/TicketImpresion';
 import { useFirestoreCollection } from '../hooks/useFirestoreCollection';
 import { useDebounce } from '../hooks/useDebounce';
 import EstadoCarga, { EstadoError } from '../components/EstadoCarga';
+import ClientesSaldoPendiente from '../components/ClientesSaldoPendiente';
 import FichaPedidoDetalle from '../components/FichaPedidoDetalle';
 import TarjetaPedido from '../components/TarjetaPedido';
 import '../components/FichaPedidoDetalle.css';
@@ -14,6 +16,7 @@ import ProductosPedidoForm from '../components/ProductosPedidoForm';
 import VentaRapidaModal from '../components/VentaRapidaModal';
 import { registrarAbono } from '../utils/abonoPedido';
 import { entregarPedido } from '../utils/entregaPedido';
+import { obtenerClientesConSaldoPendiente } from '../utils/historialClientes';
 import { abrirWhatsApp, mensajePedido } from '../utils/whatsapp';
 import { compartirTicket } from '../utils/ticketImagen';
 import { seleccionarContacto, soportaSelectorContactos } from '../utils/contactos';
@@ -53,6 +56,7 @@ export default function Pedidos() {
     const { datos: productosCatalogo } = useFirestoreCollection(() => collection(db, 'productos'), []);
 
     const pedidos = useMemo(() => todosPedidos.filter((p) => ESTADOS_ACTIVOS.includes(p.estado)), [todosPedidos]);
+    const resumenSaldosPendientes = useMemo(() => obtenerClientesConSaldoPendiente(todosPedidos), [todosPedidos]);
 
     const [filtroTexto, setFiltroTexto] = useState('');
     const [filtroPago, setFiltroPago] = useState('todos');
@@ -64,6 +68,7 @@ export default function Pedidos() {
     const [pedidoActivoId, setPedidoActivoId] = useState(null);
     const [nombreTicket, setNombreTicket] = useState(null);
     const [procesandoDetalle, setProcesandoDetalle] = useState(false);
+    const [abonandoRapidoId, setAbonandoRapidoId] = useState(null);
     const [pedidoEdit, setPedidoEdit] = useState(null);
 
     const [formPedido, setFormPedido] = useState(FORM_PEDIDO_VACIO);
@@ -80,9 +85,13 @@ export default function Pedidos() {
         { descuento_monto: descuentoGuardado }
     ), [formPedido.productos, descuentoGuardado]);
 
-    // El pedido activo se busca por id en la lista en vivo, así el modal
-    // siempre refleja el estado más reciente sin necesitar sincronización manual.
-    const pedidoActivo = pedidoActivoId ? pedidos.find((p) => p.id === pedidoActivoId) || null : null;
+    // El pedido activo se busca por id en la lista completa en vivo, así el modal
+    // sirve tanto para fichas del tablero como para entregados con saldo pendiente.
+    const pedidoActivo = pedidoActivoId ? todosPedidos.find((p) => p.id === pedidoActivoId) || null : null;
+    const esPedidoActivoTablero = Boolean(pedidoActivo && ESTADOS_ACTIVOS.includes(pedidoActivo.estado));
+    const deudaPedidoActivo = pedidoActivo
+        ? deCentavos(Math.max(0, aCentavos(pedidoActivo.precio || 0) - aCentavos(pedidoActivo.monto_pagado || 0)))
+        : 0;
 
     const actualizarForm = (campo) => (e) => setFormPedido((f) => ({ ...f, [campo]: e.target.value }));
 
@@ -113,6 +122,17 @@ export default function Pedidos() {
     };
 
     const handleWhatsApp = () => abrirWhatsApp(pedidoActivo.telefono, mensajePedido(pedidoActivo));
+    const handleWhatsAppPedido = (ped) => abrirWhatsApp(ped.telefono, mensajePedido(ped));
+
+    const handleAbonarDirecto = async (ped) => {
+        if (!ped || abonandoRapidoId) return;
+        setAbonandoRapidoId(ped.id);
+        try {
+            await registrarAbono(ped);
+        } finally {
+            setAbonandoRapidoId(null);
+        }
+    };
 
     const handleEnviarTicket = async () => {
         if (!pedidoActivo || procesandoDetalle) return;
@@ -331,6 +351,17 @@ export default function Pedidos() {
                     </Button>
                 </div>
             </div>
+
+            {!error && !cargando && (
+                <ClientesSaldoPendiente
+                    resumen={resumenSaldosPendientes}
+                    onVerPedido={abrirDetalle}
+                    onAbonarPedido={handleAbonarDirecto}
+                    onWhatsAppPedido={handleWhatsAppPedido}
+                    procesandoId={abonandoRapidoId}
+                />
+            )}
+
             <div className="orders-search-controls d-flex flex-column flex-md-row gap-2 mb-3 d-print-none">
                 <InputGroup className="flex-grow-1">
                     <Form.Control
@@ -440,33 +471,66 @@ export default function Pedidos() {
                             onWhatsApp={handleWhatsApp}
                             mostrarHistorialPagos
                             badgeEstado={
-                                <Badge
-                                    bg={pedidoActivo.estado === 'Por Retirar' ? 'warning text-dark' : pedidoActivo.estado === 'En producción' ? 'info text-dark' : 'secondary'}
-                                    className="fs-6 px-4 py-2 shadow-sm border mb-2"
-                                >
-                                    {pedidoActivo.estado === 'En producción' ? 'Produciendo' : pedidoActivo.estado}
-                                </Badge>
+                                esPedidoActivoTablero ? (
+                                    <Badge
+                                        bg={pedidoActivo.estado === 'Por Retirar' ? 'warning text-dark' : pedidoActivo.estado === 'En producción' ? 'info text-dark' : 'secondary'}
+                                        className="fs-6 px-4 py-2 shadow-sm border mb-2"
+                                    >
+                                        {pedidoActivo.estado === 'En producción' ? 'Produciendo' : pedidoActivo.estado}
+                                    </Badge>
+                                ) : (
+                                    <Badge
+                                        bg={pedidoActivo.estado === 'Cancelado' ? 'danger' : deudaPedidoActivo > 0 ? 'warning text-dark' : 'success'}
+                                        className="fs-6 px-4 py-2 shadow-sm border mb-2"
+                                    >
+                                        {pedidoActivo.estado === 'Entregado' && deudaPedidoActivo > 0
+                                            ? 'Entregado - Con Saldo'
+                                            : pedidoActivo.estado}
+                                    </Badge>
+                                )
                             }
                         >
-                            <ListGroup.Item className="pedido-ficha__estado text-center py-3 bg-light">
-                                <small className="pedido-ficha__estado-etiqueta fw-bold text-dark d-block mb-2">Mover ficha a:</small>
-                                <ButtonGroup className="pedido-state-actions shadow-sm w-100" aria-label="Estado del pedido">
-                                    <Button variant={pedidoActivo.estado === 'Pendiente' ? 'secondary' : 'outline-secondary'} aria-pressed={pedidoActivo.estado === 'Pendiente'} onClick={() => handleMoverFicha('Pendiente')}>Pendiente</Button>
-                                    <Button variant={pedidoActivo.estado === 'En producción' ? 'info text-dark' : 'outline-info'} aria-pressed={pedidoActivo.estado === 'En producción'} onClick={() => handleMoverFicha('En producción')}>Produciendo</Button>
-                                    <Button variant={pedidoActivo.estado === 'Por Retirar' ? 'warning text-dark' : 'outline-warning'} aria-pressed={pedidoActivo.estado === 'Por Retirar'} onClick={() => handleMoverFicha('Por Retirar')}>Por Retirar</Button>
-                                </ButtonGroup>
-                            </ListGroup.Item>
+                            {esPedidoActivoTablero && (
+                                <ListGroup.Item className="pedido-ficha__estado text-center py-3 bg-light">
+                                    <small className="pedido-ficha__estado-etiqueta fw-bold text-dark d-block mb-2">Mover ficha a:</small>
+                                    <ButtonGroup className="pedido-state-actions shadow-sm w-100" aria-label="Estado del pedido">
+                                        <Button variant={pedidoActivo.estado === 'Pendiente' ? 'secondary' : 'outline-secondary'} aria-pressed={pedidoActivo.estado === 'Pendiente'} onClick={() => handleMoverFicha('Pendiente')}>Pendiente</Button>
+                                        <Button variant={pedidoActivo.estado === 'En producción' ? 'info text-dark' : 'outline-info'} aria-pressed={pedidoActivo.estado === 'En producción'} onClick={() => handleMoverFicha('En producción')}>Produciendo</Button>
+                                        <Button variant={pedidoActivo.estado === 'Por Retirar' ? 'warning text-dark' : 'outline-warning'} aria-pressed={pedidoActivo.estado === 'Por Retirar'} onClick={() => handleMoverFicha('Por Retirar')}>Por Retirar</Button>
+                                    </ButtonGroup>
+                                </ListGroup.Item>
+                            )}
                         </FichaPedidoDetalle>
                     </Modal.Body>
                 )}
                 <Modal.Footer className="pedido-detail-modal__footer bg-white">
-                    <div className="pedido-detail-actions d-flex w-100 gap-2 justify-content-center">
-                        <Button variant="outline-primary" className="pedido-detail-action fw-bold flex-grow-1" onClick={handleEnviarTicket} disabled={procesandoDetalle}><i className="fas fa-share-nodes"></i> Enviar Ticket</Button>
-                        <Button variant="success" className="pedido-detail-action fw-bold flex-grow-1" onClick={handleEntregar} disabled={procesandoDetalle}><i className="fas fa-check"></i> Entregar</Button>
-                        <Button variant="outline-primary" className="pedido-detail-action fw-bold flex-grow-1" onClick={handleAbonar} disabled={procesandoDetalle}><i className="fas fa-coins"></i> Abonar</Button>
-                        <Button variant="outline-secondary" className="pedido-detail-action flex-grow-1" onClick={() => abrirEditar(pedidoActivo)} disabled={procesandoDetalle}><i className="fas fa-pen"></i> Editar</Button>
-                    </div>
-                    <Button variant="outline-danger" size="sm" className="pedido-detail-anular" onClick={handleAnular} disabled={procesandoDetalle}><i className="fas fa-times"></i> Anular</Button>
+                    {esPedidoActivoTablero ? (
+                        <>
+                            <div className="pedido-detail-actions d-flex w-100 gap-2 justify-content-center">
+                                <Button variant="outline-primary" className="pedido-detail-action fw-bold flex-grow-1" onClick={handleEnviarTicket} disabled={procesandoDetalle}><i className="fas fa-share-nodes"></i> Enviar Ticket</Button>
+                                <Button variant="success" className="pedido-detail-action fw-bold flex-grow-1" onClick={handleEntregar} disabled={procesandoDetalle}><i className="fas fa-check"></i> Entregar</Button>
+                                <Button variant="outline-primary" className="pedido-detail-action fw-bold flex-grow-1" onClick={handleAbonar} disabled={procesandoDetalle}><i className="fas fa-coins"></i> Abonar</Button>
+                                <Button variant="outline-secondary" className="pedido-detail-action flex-grow-1" onClick={() => abrirEditar(pedidoActivo)} disabled={procesandoDetalle}><i className="fas fa-pen"></i> Editar</Button>
+                            </div>
+                            <Button variant="outline-danger" size="sm" className="pedido-detail-anular" onClick={handleAnular} disabled={procesandoDetalle}><i className="fas fa-times"></i> Anular</Button>
+                        </>
+                    ) : (
+                        <div className="pedido-detail-actions d-flex w-100 gap-2 justify-content-center">
+                            {pedidoActivo?.estado === 'Entregado' && (
+                                <Button variant="outline-primary" className="pedido-detail-action fw-bold flex-grow-1" onClick={handleEnviarTicket} disabled={procesandoDetalle}>
+                                    <i className="fas fa-share-nodes"></i> Enviar Ticket
+                                </Button>
+                            )}
+                            {pedidoActivo?.estado === 'Entregado' && deudaPedidoActivo > 0 && (
+                                <Button variant="primary" className="pedido-detail-action fw-bold flex-grow-1" onClick={handleAbonar} disabled={procesandoDetalle}>
+                                    <i className="fas fa-coins"></i> Abonar
+                                </Button>
+                            )}
+                            <Button as={Link} to="/historial" variant="outline-secondary" className="pedido-detail-action flex-grow-1" onClick={() => setShowDetalle(false)}>
+                                <i className="fas fa-history"></i> Ver en Historial
+                            </Button>
+                        </div>
+                    )}
                 </Modal.Footer>
             </Modal>
 

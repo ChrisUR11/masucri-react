@@ -1,4 +1,6 @@
 import { obtenerFechaLocal } from './fecha.js';
+import { aCentavos, deCentavos } from './dinero.ts';
+import { detalleProductosPedido } from './productosPedido.js';
 
 const nombreNormalizado = (nombre) => String(nombre ?? '').trim().replace(/\s+/g, ' ');
 const claveCliente = (nombre) => (nombreNormalizado(nombre) || 'Anónimo').toLocaleLowerCase('es-CR');
@@ -132,4 +134,90 @@ export function clientesMorosos(pedidos, rango = {}, hoy = obtenerFechaLocal()) 
             diasDeuda: fechaCierreFaltante ? null : diasEntreFechas(datos.fechaPrimeraEntrega, hoy)
         }))
         .sort((a, b) => b.deuda - a.deuda);
+}
+
+/**
+ * Agrupa por cliente todos los pedidos entregados (en Historial) que aún
+ * mantienen saldo pendiente por cobrar, conservando el detalle de cada pedido
+ * para permitir abonar, contactar o abrir su ficha desde el tablero principal.
+ */
+export function obtenerClientesConSaldoPendiente(pedidos = [], hoy = obtenerFechaLocal()) {
+    const clientesMap = new Map();
+    let totalPedidos = 0;
+    let totalPorCobrarCentavos = 0;
+
+    pedidos.forEach((p) => {
+        if (!p || p.estado !== 'Entregado') return;
+
+        const precioCentavos = Math.max(0, aCentavos(p.precio || 0));
+        const pagadoCentavos = Math.max(0, aCentavos(p.monto_pagado || 0));
+        const deudaCentavos = precioCentavos - pagadoCentavos;
+        if (deudaCentavos <= 0) return;
+
+        totalPedidos += 1;
+        totalPorCobrarCentavos += deudaCentavos;
+
+        const cliente = nombreNormalizado(p.cliente) || 'Anónimo';
+        const clave = cliente.toLocaleLowerCase('es-CR');
+        const telefono = String(p.telefono || '').trim();
+        const fechaReferencia = p.fecha_cierre || p.fecha_solicitud || '';
+
+        if (!clientesMap.has(clave)) {
+            clientesMap.set(clave, {
+                clave,
+                cliente,
+                telefono: '',
+                deudaCentavos: 0,
+                pagadoCentavos: 0,
+                ultimaFecha: '',
+                fechaPrimeraEntrega: null,
+                fechaCierreFaltante: false,
+                pedidos: []
+            });
+        }
+
+        const grupo = clientesMap.get(clave);
+        grupo.deudaCentavos += deudaCentavos;
+        grupo.pagadoCentavos += pagadoCentavos;
+        if (telefono && (!grupo.telefono || fechaReferencia >= grupo.ultimaFecha)) {
+            grupo.telefono = telefono;
+        }
+        if (fechaReferencia && (!grupo.ultimaFecha || fechaReferencia > grupo.ultimaFecha)) {
+            grupo.ultimaFecha = fechaReferencia;
+        }
+        if (p.fecha_cierre) {
+            if (!grupo.fechaPrimeraEntrega || p.fecha_cierre < grupo.fechaPrimeraEntrega) {
+                grupo.fechaPrimeraEntrega = p.fecha_cierre;
+            }
+        } else {
+            grupo.fechaCierreFaltante = true;
+        }
+
+        grupo.pedidos.push({
+            id: p.id,
+            pedido: p,
+            deuda: deCentavos(deudaCentavos),
+            resumen: detalleProductosPedido(p) || String(p.producto || '').trim() || 'Pedido sin detalle',
+            fechaReferencia
+        });
+    });
+
+    const clientes = [...clientesMap.values()]
+        .map(({ deudaCentavos, pagadoCentavos, fechaCierreFaltante, fechaPrimeraEntrega, pedidos: listaPedidos, ...resto }) => ({
+            ...resto,
+            deuda: deCentavos(deudaCentavos),
+            pagado: deCentavos(pagadoCentavos),
+            diasDeuda: fechaCierreFaltante ? null : diasEntreFechas(fechaPrimeraEntrega, hoy),
+            pedidos: listaPedidos.sort((a, b) => String(a.fechaReferencia).localeCompare(String(b.fechaReferencia)))
+        }))
+        .sort((a, b) => b.deuda - a.deuda
+            || (b.diasDeuda ?? -1) - (a.diasDeuda ?? -1)
+            || a.cliente.localeCompare(b.cliente, 'es-CR'));
+
+    return {
+        clientes,
+        totalClientes: clientes.length,
+        totalPedidos,
+        totalPorCobrar: deCentavos(totalPorCobrarCentavos)
+    };
 }

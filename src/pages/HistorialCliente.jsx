@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { db } from '../config/firebase';
-import { Container, Row, Col, Card, Form, Badge, Table } from 'react-bootstrap';
+import { Container, Row, Col, Card, Form, Badge, Table, Button, InputGroup } from 'react-bootstrap';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useFirestoreCollection } from '../hooks/useFirestoreCollection';
 import { obtenerHistorialCliente } from '../utils/historialClientes';
 import EstadoCarga, { EstadoError } from '../components/EstadoCarga';
@@ -14,7 +15,8 @@ export default function HistorialCliente() {
         []
     );
 
-    const [clienteSeleccionado, setClienteSeleccionado] = useState('');
+    const [searchParams, setSearchParams] = useSearchParams();
+    const [busquedaCliente, setBusquedaCliente] = useState('');
     const [filtroPedidosEstado, setFiltroPedidosEstado] = useState('');
 
     // Lista de clientes únicos
@@ -27,6 +29,28 @@ export default function HistorialCliente() {
         });
         return [...clientesUnicos.values()].sort((a, b) => a.localeCompare(b, 'es-CR'));
     }, [pedidos]);
+
+    const clienteParam = searchParams.get('cliente') || '';
+    const clienteSeleccionado = useMemo(() => {
+        if (!clienteParam.trim()) return '';
+        const buscado = clienteParam.trim().toLocaleLowerCase('es-CR');
+        return clientes.find((c) => c.toLocaleLowerCase('es-CR') === buscado) || '';
+    }, [clientes, clienteParam]);
+
+    const clientesOpciones = useMemo(() => {
+        const termino = busquedaCliente.trim().toLocaleLowerCase('es-CR');
+        if (!termino) return clientes;
+        const coincidencias = clientes.filter((c) => c.toLocaleLowerCase('es-CR').includes(termino));
+        if (clienteSeleccionado && !coincidencias.includes(clienteSeleccionado)) {
+            return [clienteSeleccionado, ...coincidencias];
+        }
+        return coincidencias;
+    }, [clientes, busquedaCliente, clienteSeleccionado]);
+
+    const seleccionarCliente = (valor) => {
+        setFiltroPedidosEstado('');
+        setSearchParams(valor ? { cliente: valor } : {}, { replace: true });
+    };
 
     // Obtener historial del cliente seleccionado
     const historial = useMemo(() => {
@@ -49,23 +73,64 @@ export default function HistorialCliente() {
 
     return (
         <Container className="history-client-page mt-4 pb-5">
-            <div className="app-page-heading page-heading mb-4">
+            <div className="app-page-heading page-heading d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
                 <h3 className="fw-bold m-0"><i className="fas fa-users" aria-hidden="true"></i> Historial de clientes</h3>
+                <div className="page-action-buttons d-flex gap-2">
+                    <Button
+                        as={Link}
+                        to="/bi"
+                        variant="outline-primary"
+                        className="fw-bold d-inline-flex align-items-center justify-content-center gap-2"
+                    >
+                        <i className="fas fa-chart-line" aria-hidden="true"></i>
+                        <span>Volver a BI</span>
+                    </Button>
+                </div>
             </div>
 
-            <Row className="mb-4">
-                <Col md={6}>
-                    <Form.Group controlId="historial-cliente-selector">
-                        <Form.Label className="fw-bold">Seleccionar Cliente</Form.Label>
-                        <Form.Select value={clienteSeleccionado} onChange={(e) => { setClienteSeleccionado(e.target.value); setFiltroPedidosEstado(''); }} size="sm">
-                            <option value="">-- Elige un cliente --</option>
-                            {clientes.map((cliente) => (
-                                <option key={cliente} value={cliente}>{cliente}</option>
-                            ))}
-                        </Form.Select>
-                    </Form.Group>
-                </Col>
-            </Row>
+            <Card className="border-0 shadow-sm mb-4">
+                <Card.Body>
+                    <Row className="g-3 align-items-end">
+                        <Col xs={12} md={6}>
+                            <Form.Group controlId="historial-cliente-buscar">
+                                <Form.Label className="fw-bold small mb-1">Filtrar cliente</Form.Label>
+                                <InputGroup>
+                                    <InputGroup.Text className="bg-light">
+                                        <i className="fas fa-search text-muted" aria-hidden="true"></i>
+                                    </InputGroup.Text>
+                                    <Form.Control
+                                        type="search"
+                                        placeholder="Escribe el nombre para filtrar la lista..."
+                                        value={busquedaCliente}
+                                        onChange={(e) => setBusquedaCliente(e.target.value)}
+                                    />
+                                    {busquedaCliente && (
+                                        <Button variant="outline-secondary" onClick={() => setBusquedaCliente('')}>
+                                            Limpiar
+                                        </Button>
+                                    )}
+                                </InputGroup>
+                            </Form.Group>
+                        </Col>
+                        <Col xs={12} md={6}>
+                            <Form.Group controlId="historial-cliente-selector">
+                                <Form.Label className="fw-bold small mb-1">
+                                    Seleccionar cliente ({clientesOpciones.length})
+                                </Form.Label>
+                                <Form.Select
+                                    value={clienteSeleccionado}
+                                    onChange={(e) => seleccionarCliente(e.target.value)}
+                                >
+                                    <option value="">-- Elige un cliente --</option>
+                                    {clientesOpciones.map((cliente) => (
+                                        <option key={cliente} value={cliente}>{cliente}</option>
+                                    ))}
+                                </Form.Select>
+                            </Form.Group>
+                        </Col>
+                    </Row>
+                </Card.Body>
+            </Card>
 
             {clienteSeleccionado && historial ? (
                 <>

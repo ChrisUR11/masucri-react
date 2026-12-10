@@ -1,0 +1,225 @@
+.pending-clients-panel {
+  border: 1px solid var(--app-border) !important;
+  border-inline-start: 4px solid var(--masucri-orange) !important;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.pending-clients-panel--empty {
+  border-inline-start-color: #28744f !important;
+}
+
+.pending-clients-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  padding: 0.85rem 1.1rem;
+}
+
+.pending-clients-toggle {
+  display: flex;
+  flex: 1 1 18rem;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.85rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  text-align: start;
+  cursor: pointer;
+}
+
+.pending-clients-title-wrap {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.pending-clients-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 8px;
+  background: #fff4ea;
+  color: #b85610;
+  font-size: 1rem;
+}
+
+.pending-clients-panel--empty .pending-clients-icon {
+  background: #eaf5ef;
+  color: #28744f;
+}
+
+.pending-clients-heading {
+  min-width: 0;
+}
+
+.pending-clients-heading h4 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 0.98rem;
+  font-weight: 600 !important;
+  line-height: 1.25;
+}
+
+.pending-clients-heading small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.pending-clients-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.pending-clients-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pending-clients-body {
+  padding: 0.9rem 1.1rem 1.05rem;
+  border-top: 1px solid var(--app-border);
+  background: #f9faf9;
+}
+
+.pending-client-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  background: #fff;
+  gap: 0.55rem;
+}
+
+.pending-client-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.pending-client-card__name {
+  min-width: 0;
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.pending-client-card__name:hover,
+.pending-client-card__name:focus-visible {
+  color: var(--masucri-ink);
+  text-decoration: underline;
+}
+
+.pending-client-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.5rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.pending-client-orders {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+
+.pending-client-order {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #eef1f0;
+}
+
+.pending-client-order__info {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+}
+
+.pending-client-order__product {
+  min-width: 0;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.pending-client-order__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.pending-client-order__buttons .btn {
+  flex: 1 1 auto;
+  min-height: 2.15rem;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 767.98px) {
+  .pending-clients-header {
+    padding: 0.8rem 0.9rem;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pending-clients-toggle {
+    flex-basis: auto;
+    width: 100%;
+  }
+
+  .pending-clients-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .pending-clients-panel--empty .pending-clients-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .pending-clients-actions > .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .pending-clients-body {
+    padding: 0.8rem 0.85rem 0.95rem;
+  }
+
+  .pending-client-order__buttons .btn {
+    min-height: 2.5rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .pending-clients-actions {
+    grid-template-columns: 1fr;
+  }
+}
