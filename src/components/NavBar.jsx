@@ -41,7 +41,7 @@ export default function NavBar({ user }) {
                             as={Link}
                             to="/bi"
                             onClick={cerrarMenu}
-                            active={location.pathname === '/bi' || location.pathname === '/historial-cliente'}
+                            active={location.pathname === '/bi' || location.pathname === '/historial-cliente' || location.pathname === '/sorteos'}
                             aria-current={location.pathname === '/bi' ? 'page' : undefined}
                         >
                             <span className="fw-bold text-warning">BI MASUCRI</span>

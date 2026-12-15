@@ -1,0 +1,285 @@
+.sorteos-page .sorteo-config-card {
+  border-top: 3px solid var(--masucri-orange) !important;
+}
+
+.sorteos-page .sorteo-kpi-card {
+  border-top: 3px solid #707b7f !important;
+}
+
+.sorteos-page .sorteo-kpi-card--acciones {
+  border-top-color: var(--masucri-orange) !important;
+}
+
+.sorteos-page .sorteo-kpi-card--clientes {
+  border-top-color: var(--masucri-ink) !important;
+}
+
+.sorteos-page .sorteo-kpi-card--pagos {
+  border-top-color: #198754 !important;
+}
+
+.sorteos-page .sorteo-kpi-card--fondo {
+  border-top-color: #167682 !important;
+}
+
+.sorteos-page .sorteo-kpi-value {
+  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.65rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.sorteos-page .sorteo-campaign-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sorteos-page .sorteo-campaign-pill {
+  text-align: start;
+  border-radius: 0.65rem;
+}
+
+.sorteos-page .sorteo-tombola-card {
+  border-inline-start: 4px solid var(--masucri-orange) !important;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfbfa 100%);
+}
+
+.sorteos-page .sorteo-winner-item {
+  border: 1px solid #ead8c0;
+  border-radius: 0.75rem;
+  background: #fffaf3;
+}
+
+.sorteos-page .sorteo-ticket-badge,
+.sorteo-ticket-badge {
+  font-variant-numeric: tabular-nums;
+}
+
+.sorteos-page .sorteo-fondo-cell {
+  min-width: 11rem;
+}
+
+/* SELECTOR DE MODO DE ANIMACIÓN */
+.sorteo-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.sorteo-mode-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.65rem 0.5rem;
+  border: 1.5px solid var(--app-border);
+  border-radius: 0.75rem;
+  background: #fff;
+  color: var(--text-primary);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.sorteo-mode-option:hover:not(:disabled) {
+  border-color: var(--masucri-ink);
+  background: #f8fafa;
+}
+
+.sorteo-mode-option.is-selected {
+  border-color: var(--masucri-orange);
+  background: #fff8f1;
+  box-shadow: 0 0 0 1px var(--masucri-orange);
+}
+
+.sorteo-mode-option:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.sorteo-mode-option-icon {
+  font-size: 1.15rem;
+  color: var(--masucri-ink);
+}
+
+.sorteo-mode-option.is-selected .sorteo-mode-option-icon {
+  color: var(--masucri-orange);
+}
+
+/* ESCENARIO COMÚN DE ANIMACIÓN */
+.sorteo-stage-box {
+  padding: 1rem;
+  border: 1px solid var(--app-border);
+  border-radius: 0.85rem;
+  background: #f9faf9;
+}
+
+/* MODO 1: RULETA SVG */
+.sorteo-wheel-wrap {
+  position: relative;
+  width: min(17.5rem, 100%);
+  margin: 0 auto;
+}
+
+.sorteo-wheel-pointer {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  width: 0;
+  height: 0;
+  border-left: 13px solid transparent;
+  border-right: 13px solid transparent;
+  border-top: 22px solid var(--masucri-orange);
+  filter: drop-shadow(0 2px 3px rgba(18, 35, 42, 0.3));
+}
+
+.sorteo-wheel-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sorteo-wheel-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--app-border);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.85rem;
+}
+
+/* MODO 2: CARRERA DE ACCIONES */
+.sorteo-race-board {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.sorteo-race-lane {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--app-border);
+  border-radius: 0.65rem;
+  background: #fff;
+}
+
+.sorteo-race-lane.is-leading {
+  border-color: var(--masucri-orange);
+  background: #fffcf8;
+}
+
+.sorteo-race-track {
+  position: relative;
+  height: 1.5rem;
+  margin-top: 0.35rem;
+  border-radius: 999px;
+  background: #eef1ef;
+  overflow: hidden;
+}
+
+.sorteo-race-finish-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0.55rem;
+  width: 4px;
+  background: repeating-linear-gradient(
+    180deg,
+    #20282c 0,
+    #20282c 4px,
+    #ffffff 4px,
+    #ffffff 8px
+  );
+  opacity: 0.65;
+}
+
+.sorteo-race-fill {
+  height: 100%;
+  border-radius: 999px;
+  min-width: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-inline-end: 0.4rem;
+  color: #fff;
+  font-size: 0.78rem;
+}
+
+/* MODO 3: TÓMBOLA DE BOLETOS */
+.sorteo-tombola-drum {
+  padding: 1.35rem 1rem;
+  border: 2px dashed var(--masucri-orange);
+  border-radius: 0.85rem;
+  background: #fff9f2;
+  text-align: center;
+}
+
+.sorteo-tombola-ticket-number {
+  display: inline-block;
+  padding: 0.25rem 0.85rem;
+  border-radius: 999px;
+  background: var(--masucri-ink);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.sorteo-tombola-roulette-name {
+  font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.65rem);
+  font-weight: 700;
+  color: var(--masucri-ink);
+  min-height: 2.2rem;
+}
+
+/* RESULTADO GANADOR */
+.sorteo-winner-result-banner {
+  padding: 1rem;
+  border: 1.5px solid var(--masucri-orange);
+  border-radius: 0.85rem;
+  background: #fff8ef;
+  text-align: center;
+}
+
+@media (max-width: 767.98px) {
+  .bi-page .page-action-buttons,
+  .sorteos-page .page-action-buttons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sorteos-page .sorteo-filter-group {
+    display: grid !important;
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+
+  .sorteos-page .sorteo-fondo-cell {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .sorteo-mode-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sorteo-mode-option {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.65rem;
+    padding: 0.6rem 0.85rem;
+    text-align: start;
+  }
+}
+
+@media (max-width: 380px) {
+  .bi-page .page-action-buttons,
+  .sorteos-page .page-action-buttons {
+    grid-template-columns: 1fr;
+  }
+}

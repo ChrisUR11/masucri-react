@@ -107,6 +107,15 @@ export default function DashboardBI() {
                 <div className="page-action-buttons d-flex gap-2">
                     <Button
                         as={Link}
+                        to="/sorteos"
+                        variant="warning"
+                        className="fw-bold shadow-sm d-inline-flex align-items-center justify-content-center gap-2 text-dark"
+                    >
+                        <i className="fas fa-ticket-alt" aria-hidden="true"></i>
+                        <span>Sorteos</span>
+                    </Button>
+                    <Button
+                        as={Link}
                         to="/historial-cliente"
                         variant="primary"
                         className="fw-bold shadow-sm d-inline-flex align-items-center justify-content-center gap-2"

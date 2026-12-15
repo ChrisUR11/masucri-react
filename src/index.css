@@ -264,6 +264,10 @@ a:focus-visible {
     width: 100%;
   }
 
+  .bi-page .page-action-buttons {
+    grid-template-columns: repeat(auto-fit, minmax(8.75rem, 1fr));
+  }
+
   .page-action-buttons > .btn {
     width: 100%;
   }
