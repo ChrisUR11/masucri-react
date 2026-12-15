@@ -9,6 +9,7 @@ import { historialConciliado, indicePagoEnHistorial } from '../utils/correccionA
 import { aCentavos, tieneMaximoDosDecimales } from '../utils/dinero.ts';
 import { obtenerFechaLocal } from '../utils/fecha';
 import { formatoColones } from '../utils/formato';
+import { mensajeParaUsuario } from '../utils/mensajesUsuario';
 
 const METODOS = ['Sinpe Móvil', 'Efectivo', 'Transferencia'];
 
@@ -64,9 +65,7 @@ export default function AbonosPedido({ pedido }) {
             });
         } catch (err) {
             console.error('Error corrigiendo abono:', err);
-            const mensaje = err.code === 'unavailable' || !navigator.onLine
-                ? 'Conéctate a internet para corregir abonos y verificar el saldo vigente.'
-                : err.message || 'No se pudo corregir el abono.';
+            const mensaje = mensajeParaUsuario(err, 'No se pudo corregir el abono. Inténtalo de nuevo.');
             await Swal.fire('No se pudo corregir', mensaje, 'error');
         } finally {
             setProcesandoId(null);

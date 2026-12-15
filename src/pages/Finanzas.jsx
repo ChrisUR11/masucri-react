@@ -326,9 +326,9 @@ export default function Finanzas() {
 
                     {movimientosInvalidos > 0 && (
                         <div className="alert alert-danger small">
-                            <i className="fas fa-triangle-exclamation"></i> Hay {movimientosInvalidos} movimiento(s) con un campo "tipo" que no es
-                            ni "entrada" ni "salida" (vacío, mal escrito, o de datos antiguos). No se están sumando a ningún total para
-                            evitar contarlos mal — revísalos en Firestore y corrige el campo <code>tipo</code>.
+                            <i className="fas fa-triangle-exclamation"></i> Hay {movimientosInvalidos} movimiento(s) que no están marcados
+                            como entrada ni como salida (datos incompletos o antiguos). No se suman a ningún total para evitar contarlos mal.
+                            Revisa los movimientos de la lista y corrígelos.
                         </div>
                     )}
 

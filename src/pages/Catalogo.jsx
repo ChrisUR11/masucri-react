@@ -14,6 +14,7 @@ import { buscarProductoDuplicado, limpiarNombreProducto, normalizarNombreProduct
 import { calcularSugerenciasCatalogo } from '../utils/sugerenciasCatalogo.ts';
 import { crearProductoCatalogo } from '../services/productosCatalogo';
 import Swal from 'sweetalert2';
+import { mensajeParaUsuario } from '../utils/mensajesUsuario';
 
 const FORM_VACIO = { nombre: '', descripcion: '', precio_costo: '', precio_venta: '', codigo: '', categoria: '', proveedor: '' };
 
@@ -127,7 +128,7 @@ export default function Catalogo() {
             setForm(FORM_VACIO);
             setEditId(null);
         } catch (err) {
-            Swal.fire('Error', err.message, 'error');
+            Swal.fire('Error', mensajeParaUsuario(err, 'No se pudo guardar el producto. Inténtalo de nuevo.'), 'error');
         } finally {
             setGuardando(false);
         }
@@ -170,7 +171,7 @@ export default function Catalogo() {
                 await deleteDoc(doc(db, 'productos', id));
                 Swal.fire({ icon: 'success', title: 'Eliminado', timer: 1000, showConfirmButton: false });
             } catch (err) {
-                Swal.fire('Error', err.message, 'error');
+                Swal.fire('Error', mensajeParaUsuario(err, 'No se pudo eliminar el producto. Inténtalo de nuevo.'), 'error');
             }
         }
     };
@@ -208,7 +209,7 @@ export default function Catalogo() {
 
             setPaso(2);
         } catch (err) {
-            Swal.fire('Error al procesar el archivo', err.message, 'error');
+            Swal.fire('Error al procesar el archivo', mensajeParaUsuario(err, 'No se pudo leer el archivo. Revisa que sea el formato correcto.'), 'error');
         }
     };
 
@@ -257,7 +258,7 @@ export default function Catalogo() {
             setComparacion(null);
             setPreciosVenta({});
         } catch (err) {
-            Swal.fire('Error', err.message, 'error');
+            Swal.fire('Error', mensajeParaUsuario(err, 'No se pudo importar los productos. Inténtalo de nuevo.'), 'error');
         } finally {
             setAplicandoImportacion(false);
         }

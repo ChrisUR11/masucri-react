@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { Modal, Form, Button, InputGroup } from 'react-bootstrap';
 import Swal from 'sweetalert2';
 import { registrarVentaRapida } from '../utils/ventaRapida';
+import { mensajeParaUsuario } from '../utils/mensajesUsuario';
 import ProductosPedidoForm from './ProductosPedidoForm';
 import { formatoColones, aNumeroSeguro } from '../utils/formato';
 import { calcularTotalesPedido } from '../utils/productosPedido';
@@ -48,7 +49,7 @@ export default function VentaRapidaModal({ show, onHide, catalogo = [] }) {
             cerrar();
             Swal.fire({ icon: 'success', title: '¡Venta Registrada!', timer: 1200, showConfirmButton: false });
         } catch (err) {
-            Swal.fire('Revisa el formulario', err.message || 'No se pudo registrar la venta.', 'warning');
+            Swal.fire('Revisa el formulario', mensajeParaUsuario(err, 'No se pudo registrar la venta. Inténtalo de nuevo.'), 'warning');
         } finally {
             setGuardando(false);
         }

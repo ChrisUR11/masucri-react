@@ -17,10 +17,10 @@ export default function EstadoConexion() {
     if (!offline && !cacheVisible && !cambiosPendientes) return null;
 
     const mensaje = offline
-        ? 'Sin conexión a internet. Podés consultar los datos que ya se cargaron en este dispositivo.'
+        ? 'Sin conexión a internet. Puedes consultar la información que ya se cargó en este dispositivo.'
         : cacheVisible
-            ? 'Mostrando datos guardados en este dispositivo mientras se verifica la conexión con Firestore.'
-            : 'Hay cambios de esta vista pendientes de confirmar en Firestore.';
+            ? 'Mostrando la última información guardada en este dispositivo mientras se restablece la conexión.'
+            : 'Hay cambios que se están guardando. Se confirmarán en unos segundos.';
 
     return (
         <div
@@ -36,10 +36,10 @@ export default function EstadoConexion() {
                 zIndex: 1040
             }}
         >
-            <i className={`fas ${offline ? 'fa-wifi-slash' : 'fa-database'} me-2`} aria-hidden="true"></i>
+            <i className={`fas ${offline ? 'fa-wifi-slash' : 'fa-rotate'} me-2`} aria-hidden="true"></i>
             {mensaje}
             {cambiosPendientes && (offline || cacheVisible) && (
-                <span className="ms-2">Hay cambios de esta vista pendientes de confirmar.</span>
+                <span className="ms-2">Tus cambios se guardarán cuando vuelva la conexión.</span>
             )}
         </div>
     );

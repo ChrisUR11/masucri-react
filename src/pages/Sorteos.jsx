@@ -28,6 +28,7 @@ import { compartirCapturaGanador } from '../utils/sorteoImagen';
 import { formatoColones } from '../utils/formato';
 import { formatoFechaLegible, obtenerFechaLocal, primerDiaMes, ultimoDiaMes } from '../utils/fecha';
 import { abrirWhatsApp } from '../utils/whatsapp';
+import { mensajeParaUsuario } from '../utils/mensajesUsuario';
 import './Sorteos.css';
 
 function crearFormularioInicial() {
@@ -168,7 +169,7 @@ export default function Sorteos() {
                 });
             }
         } catch (err) {
-            Swal.fire('Revisa los datos', err.message || 'No se pudo guardar el sorteo.', 'warning');
+            Swal.fire('Revisa los datos', mensajeParaUsuario(err, 'No se pudo guardar el sorteo. Inténtalo de nuevo.'), 'warning');
         } finally {
             setGuardandoConfig(false);
         }
@@ -264,7 +265,7 @@ export default function Sorteos() {
             await quitarGanadorSorteo(db, sorteoSeleccionado.id, ganador.id, usuarioActual);
         } catch (err) {
             console.error(err);
-            Swal.fire('Error', err.message || 'No se pudo quitar el ganador.', 'error');
+            Swal.fire('Error', mensajeParaUsuario(err, 'No se pudo quitar el ganador. Inténtalo de nuevo.'), 'error');
         }
     };
 
@@ -294,7 +295,7 @@ export default function Sorteos() {
             });
         } catch (err) {
             console.error(err);
-            Swal.fire('Error', err.message || 'No se pudo generar la imagen del ganador.', 'error');
+            Swal.fire('Error', mensajeParaUsuario(err, 'No se pudo generar la imagen del ganador. Inténtalo de nuevo.'), 'error');
         }
     };
 

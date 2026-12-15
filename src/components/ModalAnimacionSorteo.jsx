@@ -16,6 +16,7 @@ import {
     obtenerSiguientePosicionDisponible
 } from '../utils/sorteos.ts';
 import { formatoNumero } from '../utils/formato';
+import { mensajeParaUsuario } from '../utils/mensajesUsuario';
 
 const CX = 150;
 const CY = 150;
@@ -164,7 +165,7 @@ export default function ModalAnimacionSorteo({
             setObjetivoReemplazoActual(guardado);
             setFase('resultado');
         } catch (err) {
-            setErrorTirada(err?.message || 'No se pudo guardar el resultado del sorteo.');
+            setErrorTirada(mensajeParaUsuario(err, 'No se pudo guardar el resultado del sorteo. Inténtalo de nuevo.'));
             setFase('listo');
         } finally {
             finalizandoRef.current = false;

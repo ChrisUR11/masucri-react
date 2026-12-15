@@ -4,6 +4,7 @@ import { interpretarMensajeLocal } from '../utils/asistente';
 
 const URL_ASISTENTE = String(import.meta.env.VITE_ASISTENTE_API_URL || '').trim().replace(/\/$/, '');
 const ASISTENTE_REMOTO_HABILITADO = String(import.meta.env.VITE_ASISTENTE_REMOTO || '').toLowerCase() === 'true';
+const AVISO_MODO_BASICO = 'El asistente avanzado no está disponible en este momento. Te respondí con el modo básico.';
 
 /**
  * El servicio Python solo interpreta la solicitud. Sin URL o ante una caída,
@@ -14,7 +15,7 @@ export async function interpretarSolicitudAsistente(mensaje, catalogo = [], mens
     if (!URL_ASISTENTE || !ASISTENTE_REMOTO_HABILITADO) return { ...interpretacionLocal, source: 'local' };
 
     const usuario = auth.currentUser;
-    if (!usuario) throw new Error('La sesión terminó. Inicia sesión de nuevo para usar el asistente.');
+    if (!usuario) throw new Error('Tu sesión terminó. Inicia sesión de nuevo para usar el asistente.');
 
     try {
         const token = await usuario.getIdToken();
@@ -42,16 +43,15 @@ export async function interpretarSolicitudAsistente(mensaje, catalogo = [], mens
         });
 
         if (respuesta.status === 401 || respuesta.status === 403) {
-            const error = new Error('La sesión no está autorizada para el asistente. Inicia sesión de nuevo.');
+            const error = new Error('Tu sesión no tiene permiso para usar el asistente. Inicia sesión de nuevo.');
             error.authError = true;
             throw error;
         }
         if (!respuesta.ok) {
-            const detalle = await respuesta.json().catch(() => ({}));
             return {
                 ...interpretacionLocal,
                 source: 'local_fallback',
-                warning: detalle.detail || 'No se pudo conectar con la IA; atendí la solicitud en modo local.'
+                warning: AVISO_MODO_BASICO
             };
         }
 
@@ -61,7 +61,7 @@ export async function interpretarSolicitudAsistente(mensaje, catalogo = [], mens
         return {
             ...interpretacionLocal,
             source: 'local_fallback',
-            warning: 'No se pudo conectar con la IA; atendí la solicitud en modo local.'
+            warning: AVISO_MODO_BASICO
         };
     }
 }

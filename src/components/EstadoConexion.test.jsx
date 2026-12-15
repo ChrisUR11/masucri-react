@@ -35,4 +35,15 @@ describe('EstadoConexion', () => {
 
     expect(screen.getByRole('status')).toHaveTextContent('Sin conexión a internet.');
   });
+
+  it('never mentions technical terms while restoring the connection or saving changes', () => {
+    useEstadoFirestore.mockReturnValue({ desdeCache: true, cambiosPendientes: true, revisionCache: 1 });
+    useOfflineSync.mockReturnValue({ offline: true });
+
+    const { container } = render(<EstadoConexion />);
+
+    const texto = container.textContent;
+    expect(texto).not.toMatch(/firestore|firebase|caché|cache|servidor/i);
+    expect(texto).toMatch(/cambios se guardarán cuando vuelva la conexión|Tus cambios se guardarán/i);
+  });
 });

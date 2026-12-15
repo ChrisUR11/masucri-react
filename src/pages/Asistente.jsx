@@ -15,6 +15,7 @@ import { calcularPedidosActivos } from '../utils/metricasPedidosActivos.ts';
 import { PRESETS, calcularRangoPreset } from '../utils/rangoFechas.ts';
 import { esFechaISOValida, formatoFechaLegible, obtenerFechaLocal } from '../utils/fecha';
 import { formatoColones } from '../utils/formato';
+import { mensajeParaUsuario } from '../utils/mensajesUsuario';
 import { obtenerProductosPedido, calcularTotalesPedido } from '../utils/productosPedido';
 import { tieneMaximoDosDecimales } from '../utils/dinero.ts';
 import EstadoCarga, { EstadoError } from '../components/EstadoCarga';
@@ -621,9 +622,9 @@ export default function Asistente() {
     const cargandoDatos = cargandoPedidos || cargandoCatalogo || cargandoMovimientos;
     const errorDatos = errorPedidos || errorCatalogo || errorMovimientos;
     const ultimoAsistenteId = [...mensajes].reverse().find((item) => item.role === 'assistant')?.id;
-    const etiquetaIA = !modoIA ? 'Modo local'
-        : estadoIA === 'conectada' ? 'IA conectada'
-            : estadoIA === 'respaldo' ? 'Respaldo local' : 'IA lista';
+    const etiquetaIA = !modoIA ? 'Modo básico'
+        : estadoIA === 'conectada' ? 'Asistente avanzado'
+            : estadoIA === 'respaldo' ? 'Modo básico' : 'Asistente avanzado';
 
     useEffect(() => {
         mensajesFinalRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -685,7 +686,7 @@ export default function Asistente() {
             setMensajes((actuales) => [...actuales, {
                 id: idRespuesta,
                 role: 'assistant',
-                text: error.message || 'No se pudo atender la solicitud. Inténtalo de nuevo.'
+                text: mensajeParaUsuario(error, 'No se pudo atender la solicitud. Inténtalo de nuevo.')
             }]);
         } finally {
             setProcesando(false);
@@ -728,7 +729,7 @@ export default function Asistente() {
                 ? { ...item, draft: null, saved: true, text: borrador.tipo === 'venta_rapida' ? 'Venta rápida registrada. Quedó como entregada y el pago se reflejó en Caja.' : 'Pedido guardado como Pendiente. El adelanto, si lo agregaste, quedó vinculado a Caja.' }
                 : item));
         } catch (error) {
-            setErroresBorrador((actuales) => ({ ...actuales, [id]: error.message || 'No se pudo guardar el borrador.' }));
+            setErroresBorrador((actuales) => ({ ...actuales, [id]: mensajeParaUsuario(error, 'No se pudo guardar el borrador. Inténtalo de nuevo.') }));
         } finally {
             setGuardandoId(null);
         }
@@ -774,7 +775,7 @@ export default function Asistente() {
                 </div>
             </div>
 
-            {errorDatos && <EstadoError texto={errorDatos.message || 'No se pudieron cargar los datos del asistente.'} />}
+            {errorDatos && <EstadoError texto="No se pudieron cargar los datos del asistente. Revisa tu conexión." />}
             {!errorDatos && cargandoDatos && <EstadoCarga texto="Cargando pedidos, catálogo y movimientos para el asistente..." />}
             {!errorDatos && !cargandoDatos && (
                 <>

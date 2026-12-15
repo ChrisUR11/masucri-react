@@ -241,10 +241,10 @@ export default function Historial() {
         try {
             await updateDoc(doc(db, 'pedidos', pedidoActivoActualizado.id), { estado: 'Pendiente' });
             setShowModal(false);
-            Swal.fire({ icon: 'success', title: 'Devuelto al Kanban', timer: 1000, showConfirmButton: false });
+            Swal.fire({ icon: 'success', title: 'Devuelto al tablero de pedidos', timer: 1000, showConfirmButton: false });
         } catch (error) {
             console.error(error);
-            Swal.fire('Error', 'No se pudo revertir', 'error');
+            Swal.fire('Error', 'No se pudo devolver el pedido al tablero. Inténtalo de nuevo.', 'error');
         } finally {
             setProcesando(false);
         }

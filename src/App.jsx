@@ -44,7 +44,7 @@ export default function App() {
         try {
             await signInWithPopup(auth, googleProvider);
         } catch {
-            Swal.fire('Error', 'Fallo en login', 'error');
+            Swal.fire('No se pudo iniciar sesión', 'Revisa tu conexión e inténtalo de nuevo.', 'error');
         }
     };
 
