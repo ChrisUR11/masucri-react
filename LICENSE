@@ -1,0 +1,31 @@
+AVISO DE PROPIEDAD INTELECTUAL Y LICENCIA PROPIETARIA
+Copyright (c) 2025-2026 MASUCRI — Christofer Jesús Ulloa Rodríguez.
+Todos los derechos reservados. / All Rights Reserved.
+
+Este software, incluyendo su código fuente, arquitectura, reglas de negocio,
+interfaz gráfica, logotipos, recursos visuales y documentación (en conjunto,
+el "Software"), es propiedad exclusiva de MASUCRI y de su titular.
+
+El hecho de que este repositorio pueda ser visible públicamente para fines de
+alojamiento o despliegue NO otorga ninguna licencia de código abierto ni
+permiso implícito de uso.
+
+QUEDA ESTRICTAMENTE PROHIBIDO, sin la autorización previa, expresa y por
+escrito del titular de los derechos:
+
+1. Copiar, duplicar, clonar, reproducir o descargar total o parcialmente el
+   Software para cualquier fin ajeno a la operación autorizada de MASUCRI.
+2. Modificar, adaptar, traducir, descompilar o crear obras derivadas basadas
+   en el Software o en su diseño.
+3. Distribuir, publicar, sublicenciar, vender, alquilar o poner el Software a
+   disposición de terceros, ya sea de forma gratuita o comercial.
+4. Utilizar el nombre comercial, logotipo o identidad visual de MASUCRI.
+
+Componentes de terceros:
+Las bibliotecas de código abierto instaladas como dependencias externas y los
+fragmentos explícitamente atribuidos en el código conservan las licencias de
+sus respectivos autores. Dichas licencias de terceros no se extienden al
+código original ni a la marca de MASUCRI.
+
+EL SOFTWARE SE PROPORCIONA "TAL CUAL", EXCLUSIVAMENTE PARA USO INTERNO DE
+MASUCRI, SIN GARANTÍAS DE NINGÚN TIPO FRENTE A TERCEROS.

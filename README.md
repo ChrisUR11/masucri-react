@@ -69,3 +69,9 @@ El módulo aparece en la navegación como **Asistente** y funciona sin proveedor
 El servicio Python en `assistant_backend/` agrega interpretación con Groq y se puede alojar en Render Free con la configuración `render.yaml`. La clave de Groq se mantiene en el servidor. La app sigue ejecutando las consultas, los cálculos y los flujos de pedidos en Firebase; en ausencia del servicio remoto, el asistente usa sus funciones locales. Para publicar el backend y conectar GitHub Pages, sigue `assistant_backend/README.md`.
 
 El borrado con trazabilidad consulta los movimientos en el servidor y después confirma un batch. La consulta y el batch no son una transacción frente a pagos creados concurrentemente; si se necesita esa garantía, la operación debe coordinarse en el servidor junto con reglas que bloqueen nuevos pagos durante el borrado.
+
+## Licencia y propiedad intelectual
+
+Copyright © 2025-2026 **MASUCRI** — Christofer Jesús Ulloa Rodríguez. **Todos los derechos reservados (`UNLICENSED`).**
+
+Este proyecto es software propietario de uso exclusivo para **MASUCRI**. No se concede permiso para copiar, duplicar, modificar, redistribuir ni reutilizar parcial o totalmente su código fuente, diseño o identidad visual sin autorización previa y por escrito del titular. Consulta el archivo [LICENSE](LICENSE) para ver los términos completos.
